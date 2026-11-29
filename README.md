@@ -81,112 +81,14 @@ recency 3, frequency 4 and monetary 3.
 
 In this data the top 20% of customers bring in 35.6% of revenue.
 
-### Group customers into six segments
+### Group customers into segments
 
 Which customers should we reward, and which should we win back?
 
-The recommended scheme crosses the recency score with a combined
-frequency-monetary score,
-`fm = round((frequency_score + monetary_score) / 2)`.
-
-| Segment | Rule | Action | Avoid | Metric to watch |
-|----|----|----|----|----|
-| Champions | Bought recently, buy often and spend well (R 4–5, FM 4–5) | Reward them: early access, referrals; no discounts needed | Blanket discounts and extra mailings; they already buy | Revenue per customer, repeat purchase rate |
-| Loyal | High value with middling recency, or recent with mid value (R 3 + FM 4–5, or R 4–5 + FM 3) | Cross-sell, loyalty perks, move them up to Champions | Deep discounts that train them to wait for offers | Share of the segment moving up to Champions |
-| New / promising | Bought recently, low value so far (R 4–5, FM 1–2) | Onboarding and a second-purchase nudge | Win-back spend or big discounts before they settle in | Second-purchase rate |
-| Needs attention | Middling recency, low to mid value (R 3, FM 1–3) | A timely reminder and a light offer | Costly personal outreach, or messaging them again and again | Response rate to the reminder |
-| At risk (high value) | Haven’t bought lately but were valuable (R 1–2, FM 3–5) | Win-back: personal outreach, the strongest offer | One generic mass email, or waiting another quarter | Win-back rate, revenue recovered |
-| Lost / hibernating | Haven’t bought lately, low value (R 1–2, FM 1–2) | Low-cost reactivation, or suppress to save spend | Full-cost campaigns; the spend will not pay back | Reactivation revenue per dollar spent |
-
-R is the recency score (1–5, 5 = most recent); FM is the average of the
-frequency and monetary scores, rounded (1–5).
-
-``` r
-six_levels <- c("Champions", "Loyal", "New / promising", "Needs attention",
-                "At risk (high value)", "Lost / hibernating")
-
-six_segments <- rfm_result$rfm %>%
-  mutate(
-    fm = round((frequency_score + monetary_score) / 2),
-    segment = case_when(
-      recency_score >= 4 & fm >= 4 ~ "Champions",
-      (recency_score == 3 & fm >= 4) | (recency_score >= 4 & fm == 3) ~ "Loyal",
-      recency_score >= 4 & fm <= 2 ~ "New / promising",
-      recency_score == 3 & fm <= 3 ~ "Needs attention",
-      recency_score <= 2 & fm >= 3 ~ "At risk (high value)",
-      recency_score <= 2 & fm <= 2 ~ "Lost / hibernating"
-    ),
-    segment = factor(segment, levels = six_levels)
-  )
-```
-
-The six rules assign every customer to exactly one segment.
-
-``` r
-six_summary <- six_segments %>%
-  group_by(segment) %>%
-  summarise(
-    customers = n(),
-    orders = sum(transaction_count),
-    revenue = sum(amount),
-    .groups = "drop"
-  ) %>%
-  mutate(
-    pct_revenue = round(100 * revenue / sum(revenue), 1),
-    revenue_per_customer = round(revenue / customers, 2)
-  )
-
-knitr::kable(
-  six_summary,
-  col.names = c("Segment", "Customers", "Orders", "Revenue", "% revenue",
-                "Revenue per customer")
-)
-```
-
-| Segment              | Customers | Orders | Revenue | % revenue | Revenue per customer |
-|:---------------------|----------:|-------:|--------:|----------:|---------------------:|
-| Champions            |       202 |   1481 |  143701 |      31.0 |               711.39 |
-| Loyal                |       139 |    845 |   81799 |      17.6 |               588.48 |
-| New / promising      |       144 |    502 |   41838 |       9.0 |               290.54 |
-| Needs attention      |       112 |    435 |   35972 |       7.7 |               321.18 |
-| At risk (high value) |       161 |    974 |   99117 |      21.4 |               615.63 |
-| Lost / hibernating   |       237 |    669 |   61731 |      13.3 |               260.47 |
-
-Revenue adds up the amounts a segment’s customers spent. Revenue per
-customer divides that sum by the number of customers.
-
-- **Champions** are 202 customers and 31.0% of revenue, at 711.39 each.
-  Reward them with early access and referrals.
-- **At risk (high value)** are 161 customers but hold 21.4% of revenue.
-  Call this win-back list first.
-- **Lost / hibernating** are the largest group at 237 customers, yet
-  hold only 13.3% of revenue. Revenue per customer is 260.47.
-
-``` r
-ggplot(six_summary, aes(x = segment, y = pct_revenue)) +
-  geom_col(fill = "#3b5bdb") +
-  geom_text(aes(label = paste0(sprintf("%.1f", pct_revenue), "%")),
-            vjust = -0.4, size = 3.2) +
-  labs(
-    x = NULL,
-    y = "Share of revenue (%)",
-    title = "Revenue share by segment"
-  ) +
-  theme_minimal() +
-  theme(axis.text.x = element_text(angle = 20, hjust = 1))
-```
-
-<img src="tools/README-six_revenue_share-1.png" alt="Bar chart of share of revenue by segment: Champions 31.0%, Loyal 17.6%, New / promising 9.0%, Needs attention 7.7%, At risk (high value) 21.4%, Lost / hibernating 13.3%." style="display: block; margin: auto;" />
-
-Champions and At risk (high value) are the two tallest bars. The reward
-and win-back lists carry the largest revenue shares.
-
-### Try the standard ten segments
-
-What if you want the classic ten segment names?
-
-`rfm_segment()` uses the three score boxes separately. Its rules
-overlap, so the list order decides the label: the first match wins.
+`rfm_segment()` labels customers with the classic ten segments, one
+score range per dimension. The classic rules overlap, so a customer’s
+segment depends on the order the rules are listed in: the first match
+wins (see the [development docs](https://rfm.rsquaredacademy.com/dev/)).
 
 ``` r
 # segment names
@@ -226,6 +128,26 @@ knitr::kable(rfm_segment_summary(segments))
 Potential Loyalist is the largest group at 341 customers, and Promising
 is the smallest at 9. Average order value (`aov`) divides revenue by the
 number of orders.
+
+### Recommended: six segments
+
+For a simpler plan, we recommend six segments: the recency score crossed
+with a combined frequency-monetary score. Each segment comes with an
+action, what to avoid and a metric to watch. It is written up in the
+[development docs](https://rfm.rsquaredacademy.com/dev/); built-in
+support is planned for a future release.
+
+| Segment | Rule | Action | Avoid | Metric to watch |
+|----|----|----|----|----|
+| Champions | Bought recently, buy often and spend well (R 4–5, FM 4–5) | Reward them: early access, referrals; no discounts needed | Blanket discounts and extra mailings; they already buy | Revenue per customer, repeat purchase rate |
+| Loyal | High value with middling recency, or recent with mid value (R 3 + FM 4–5, or R 4–5 + FM 3) | Cross-sell, loyalty perks, move them up to Champions | Deep discounts that train them to wait for offers | Share of the segment moving up to Champions |
+| New / promising | Bought recently, low value so far (R 4–5, FM 1–2) | Onboarding and a second-purchase nudge | Win-back spend or big discounts before they settle in | Second-purchase rate |
+| Needs attention | Middling recency, low to mid value (R 3, FM 1–3) | A timely reminder and a light offer | Costly personal outreach, or messaging them again and again | Response rate to the reminder |
+| At risk (high value) | Haven’t bought lately but were valuable (R 1–2, FM 3–5) | Win-back: personal outreach, the strongest offer | One generic mass email, or waiting another quarter | Win-back rate, revenue recovered |
+| Lost / hibernating | Haven’t bought lately, low value (R 1–2, FM 1–2) | Low-cost reactivation, or suppress to save spend | Full-cost campaigns; the spend will not pay back | Reactivation revenue per dollar spent |
+
+R is the recency score (1–5, 5 = most recent); FM is the average of the
+frequency and monetary scores, rounded (1–5).
 
 ## Learn more
 
