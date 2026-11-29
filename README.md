@@ -31,6 +31,17 @@ pak::pak("rsquaredacademy/rfm")
 
 ## Quick example
 
+**RFM** (recency, frequency, monetary) analysis is a behaviour-based
+technique used to segment customers by examining their transaction
+history such as:
+
+- how recently a customer has purchased (recency)
+- how often they purchase (frequency)
+- how much the customer spends (monetary)
+
+RFM analysis helps to identify customers who are more likely to respond
+to promotions by segmenting them into various categories.
+
 ### Score each customer
 
 Which customers are recent, frequent and valuable?
@@ -68,6 +79,16 @@ order, `transaction_count` counts orders and `amount` is total spend.
 The three scores run from 1 to 5, and `rfm_score` joins them. So 343 is
 recency 3, frequency 4 and monetary 3.
 
+``` r
+top20 <- rfm_result$rfm %>%
+  arrange(desc(amount))
+n_top20 <- round(0.2 * nrow(top20))
+top20_share <- round(100 * sum(top20$amount[seq_len(n_top20)]) /
+  sum(top20$amount), 1)
+```
+
+In this data the top 20% of customers bring in 35.6% of revenue.
+
 ### Group customers into six segments
 
 Which customers should we reward, and which should we win back?
@@ -75,6 +96,15 @@ Which customers should we reward, and which should we win back?
 The recommended scheme crosses the recency score with a combined
 frequency-monetary score,
 `fm = round((frequency_score + monetary_score) / 2)`.
+
+| Segment | Rule | Action |
+|----|----|----|
+| Champions | R 4–5 and FM 4–5 | Reward them: early access, referrals; no discounts needed |
+| Loyal | R 3 and FM 4–5, or R 4–5 and FM 3 | Cross-sell, loyalty perks, move them up to Champions |
+| New / promising | R 4–5 and FM 1–2 | Onboarding and a second-purchase nudge |
+| Needs attention | R 3 and FM 1–3 | A timely reminder and a light offer |
+| At risk (high value) | R 1–2 and FM 3–5 | Win-back: personal outreach, the strongest offer |
+| Lost / hibernating | R 1–2 and FM 1–2 | Low-cost reactivation, or suppress to save spend |
 
 ``` r
 six_levels <- c("Champions", "Loyal", "New / promising", "Needs attention",
