@@ -101,14 +101,14 @@ Which customers should we reward, and which should we win back?
 The recommended scheme crosses the recency score with a combined
 frequency-monetary score, `fm = round((frequency_score + monetary_score) / 2)`.
 
-| Segment | Rule | Action |
-| --- | --- | --- |
-| Champions | R 4–5 and FM 4–5 | Reward them: early access, referrals; no discounts needed |
-| Loyal | R 3 and FM 4–5, or R 4–5 and FM 3 | Cross-sell, loyalty perks, move them up to Champions |
-| New / promising | R 4–5 and FM 1–2 | Onboarding and a second-purchase nudge |
-| Needs attention | R 3 and FM 1–3 | A timely reminder and a light offer |
-| At risk (high value) | R 1–2 and FM 3–5 | Win-back: personal outreach, the strongest offer |
-| Lost / hibernating | R 1–2 and FM 1–2 | Low-cost reactivation, or suppress to save spend |
+| Segment | Rule | Action | Avoid | Metric to watch |
+| --- | --- | --- | --- | --- |
+| Champions | R 4–5 and FM 4–5 | Reward them: early access, referrals; no discounts needed | Blanket discounts and extra mailings; they already buy | Revenue per customer, repeat purchase rate |
+| Loyal | R 3 and FM 4–5, or R 4–5 and FM 3 | Cross-sell, loyalty perks, move them up to Champions | Deep discounts that train them to wait for offers | Share of the segment moving up to Champions |
+| New / promising | R 4–5 and FM 1–2 | Onboarding and a second-purchase nudge | Win-back spend or big discounts before they settle in | Second-purchase rate |
+| Needs attention | R 3 and FM 1–3 | A timely reminder and a light offer | Costly personal outreach, or messaging them again and again | Response rate to the reminder |
+| At risk (high value) | R 1–2 and FM 3–5 | Win-back: personal outreach, the strongest offer | One generic mass email, or waiting another quarter | Win-back rate, revenue recovered |
+| Lost / hibernating | R 1–2 and FM 1–2 | Low-cost reactivation, or suppress to save spend | Full-cost campaigns; the spend will not pay back | Reactivation revenue per dollar spent |
 
 ```{r six_segments}
 six_levels <- c("Champions", "Loyal", "New / promising", "Needs attention",
