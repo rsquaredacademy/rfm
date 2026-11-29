@@ -8,12 +8,21 @@
 # those gaps after `pkgdown::build_site()`:
 #
 #   1. deletes stale admin pages that should not be part of the site
-#      (AGENTS.* and ISSUE_TEMPLATE.*);
-#   2. inserts exactly one self-referencing canonical link into every
+#      (AGENTS.*, TODO.*, CLAUDE.*, GEMINI.*, ISSUE_TEMPLATE.*);
+#   2. copies README images that pkgdown does not publish (it only
+#      copies man/figures and vignettes/figures, but README.Rmd knits
+#      its figures into tools/);
+#   3. inserts exactly one self-referencing canonical link into every
 #      docs/**/*.html page (index.html -> site root "/");
-#   3. rewrites docs/sitemap.xml so it only lists reader-facing pages
-#      that really exist, dropping 404.html, google*.html, AGENTS.html,
-#      ISSUE_TEMPLATE.html and CONDUCT.html.
+#   4. rewrites sitemap.xml so it only lists reader-facing pages that
+#      really exist, dropping 404.html, google*.html, AGENTS.html,
+#      ISSUE_TEMPLATE.html and CONDUCT.html;
+#   5. labels the /dev/ build as the development version in the navbar.
+#
+# The site has two trees: docs/ is the CRAN release and docs/dev/ is the
+# development version (pkgdown `development: mode: auto`). Both get the
+# same treatment, with canonicals and sitemap URLs under /dev/ for the
+# development tree.
 #
 # It is idempotent: running it twice produces the same output.
 #
@@ -31,48 +40,54 @@ if (!dir.exists(docs_dir)) {
   stop("docs/ not found; run pkgdown::build_site() first", call. = FALSE)
 }
 
-# -- 1. admin pages that must not be published -------------------------
+# the release tree plus the development tree, when pkgdown wrote one
+site_dirs <- c(docs_dir, file.path(docs_dir, "dev"))
+site_dirs <- site_dirs[dir.exists(site_dirs)]
 
-# pkgdown renders every *.md file in the package root (and .github/),
-# so e.g. AGENTS.md becomes docs/AGENTS.html on every build. AGENTS.md
-# has to stay at the repo root for agent tooling, and moving it to
-# .github/ does not help because pkgdown renders .github/*.md too, so
-# the rendered output is removed here instead.
-stale <- c(
+# -- helpers -----------------------------------------------------------
+
+# admin pages pkgdown renders from repo-root *.md files, and leftovers
+# from older builds
+stale_names <- c(
   "AGENTS.html", "AGENTS.md",
-  "ISSUE_TEMPLATE.html", "ISSUE_TEMPLATE.md"
+  "TODO.html", "TODO.md",
+  "CLAUDE.html", "CLAUDE.md",
+  "GEMINI.html", "GEMINI.md",
+  "ISSUE_TEMPLATE.html", "ISSUE_TEMPLATE.md",
+  "docs-dev.html", "docs-dev.md"
 )
-stale <- file.path(docs_dir, stale)
-removed <- stale[file.exists(stale)]
-if (length(removed) > 0) {
-  file.remove(removed)
-  message("Removed stale admin files: ", paste(basename(removed), collapse = ", "))
+
+# HTML pages of one tree, excluding the /dev/ tree when scanning the root
+site_html <- function(site_dir) {
+  files <- list.files(
+    site_dir,
+    pattern = "\\.html$",
+    recursive = TRUE,
+    full.names = TRUE
+  )
+  files <- gsub("\\\\", "/", files)
+  if (identical(site_dir, docs_dir)) {
+    files <- files[!grepl(paste0("^", docs_dir, "/dev/"), files)]
+  }
+  files
 }
 
-# -- 2. canonical links ------------------------------------------------
-
-# The Search Console verification file is a bare text file, not a page.
-skip_canonical <- function(path) {
-  grepl("^google[0-9a-f]+\\.html$", basename(path), ignore.case = TRUE)
-}
-
+# https://rfm.rsquaredacademy.com/<path>, with directory URLs for indexes
 canonical_for <- function(path) {
-  rel <- sub(paste0("^", docs_dir, "/"), "", path)
-  rel <- gsub("\\\\", "/", rel)
+  rel <- sub(paste0("^", docs_dir, "/"), "", gsub("\\\\", "/", path))
   if (rel == "index.html") {
     paste0(site_url, "/")
+  } else if (rel == "dev/index.html") {
+    paste0(site_url, "/dev/")
   } else {
     paste0(site_url, "/", rel)
   }
 }
 
-html_files <- list.files(
-  docs_dir,
-  pattern = "\\.html$",
-  recursive = TRUE,
-  full.names = TRUE
-)
-html_files <- html_files[!skip_canonical(html_files)]
+# The Search Console verification file is a bare text file, not a page.
+skip_canonical <- function(path) {
+  grepl("^google[0-9a-f]+\\.html$", basename(path), ignore.case = TRUE)
+}
 
 # pkgdown writes redirect stubs for function aliases (and other renamed
 # topics): a page with <meta http-equiv="refresh"> and meta robots
@@ -87,92 +102,206 @@ redirect_target <- function(lines) {
   if (identical(url, hit[1])) NULL else url
 }
 
-added <- 0L
-stubs <- 0L
-for (path in html_files) {
-  # encoding = "bytes": read/write the file verbatim even if it contains
-  # characters that are not representable in the native locale (Windows)
-  lines <- readLines(path, warn = FALSE, encoding = "bytes")
-  # drop any canonical link we inserted on an earlier run
-  lines <- lines[!grepl("rel=[\"']canonical[\"']", lines)]
-  head_end <- grep("</head>", lines, ignore.case = TRUE)
-  if (length(head_end) == 0) {
-    warning("No </head> in ", path, "; skipped", call. = FALSE)
-    next
-  }
-  target <- redirect_target(lines)
-  href <- if (is.null(target)) canonical_for(path) else target
-  if (!is.null(target)) {
-    stubs <- stubs + 1L
-  }
-  tag <- sprintf('<link rel="canonical" href="%s">', href)
-  lines <- append(lines, tag, after = head_end[1] - 1L)
-  writeLines(lines, path, useBytes = TRUE)
-  added <- added + 1L
-}
-message(
-  "Inserted canonical links into ", added, " HTML pages (",
-  stubs, " redirect stubs point at their target)"
-)
+# -- 1. admin pages that must not be published -------------------------
 
-# -- 3. sitemap.xml ----------------------------------------------------
-
-sitemap_path <- file.path(docs_dir, "sitemap.xml")
-if (!file.exists(sitemap_path)) {
-  stop("docs/sitemap.xml not found; run pkgdown::build_site() first", call. = FALSE)
+# pkgdown renders every *.md file in the package root (and .github/),
+# so e.g. AGENTS.md becomes docs/AGENTS.html on every build. AGENTS.md
+# has to stay at the repo root for agent tooling, and moving it to
+# .github/ does not help because pkgdown renders .github/*.md too, so
+# the rendered output is removed here instead.
+for (site_dir in site_dirs) {
+  stale <- file.path(site_dir, stale_names)
+  removed <- stale[file.exists(stale)]
+  if (length(removed) > 0) {
+    file.remove(removed)
+    message(
+      "Removed stale admin files from ", site_dir, ": ",
+      paste(basename(removed), collapse = ", ")
+    )
+  }
 }
+
+# -- 2. README images --------------------------------------------------
+
+# README.Rmd knits its figures into tools/README-*.png, but pkgdown
+# only publishes images from man/figures and vignettes/figures, so the
+# rendered home page carries <img> URLs that 404. Copy the referenced
+# files from tools/ into the tree that references them.
+fix_readme_images <- function(site_dir) {
+  index <- file.path(site_dir, "index.html")
+  if (!file.exists(index)) {
+    return(invisible())
+  }
+  lines <- readLines(index, warn = FALSE, encoding = "bytes")
+  srcs <- regmatches(lines, gregexpr('src="[^"]*"', lines))
+  srcs <- unique(gsub('^src="|"$', "", unlist(srcs)))
+  srcs <- srcs[!grepl("^(https?:)?//|^/|^data:|^#", srcs)]
+  copied <- character()
+  for (src in srcs) {
+    dst <- file.path(site_dir, src)
+    if (file.exists(dst)) {
+      next
+    }
+    cand <- file.path("tools", basename(src))
+    if (file.exists(cand)) {
+      dir.create(dirname(dst), recursive = TRUE, showWarnings = FALSE)
+      file.copy(cand, dst, overwrite = TRUE)
+      copied <- c(copied, src)
+    }
+  }
+  if (length(copied) > 0) {
+    message(
+      "Copied README images into ", site_dir, ": ",
+      paste(copied, collapse = ", ")
+    )
+  }
+  invisible()
+}
+for (site_dir in site_dirs) {
+  fix_readme_images(site_dir)
+}
+
+# -- 3. canonical links ------------------------------------------------
+
+for (site_dir in site_dirs) {
+  html_files <- site_html(site_dir)
+  html_files <- html_files[!skip_canonical(html_files)]
+
+  added <- 0L
+  stubs <- 0L
+  for (path in html_files) {
+    # encoding = "bytes": read/write the file verbatim even if it contains
+    # characters that are not representable in the native locale (Windows)
+    lines <- readLines(path, warn = FALSE, encoding = "bytes")
+    # drop any canonical link we inserted on an earlier run
+    lines <- lines[!grepl("rel=[\"']canonical[\"']", lines)]
+    head_end <- grep("</head>", lines, ignore.case = TRUE)
+    if (length(head_end) == 0) {
+      warning("No </head> in ", path, "; skipped", call. = FALSE)
+      next
+    }
+    target <- redirect_target(lines)
+    href <- if (is.null(target)) canonical_for(path) else target
+    if (!is.null(target)) {
+      stubs <- stubs + 1L
+    }
+    tag <- sprintf('<link rel="canonical" href="%s">', href)
+    lines <- append(lines, tag, after = head_end[1] - 1L)
+    writeLines(lines, path, useBytes = TRUE)
+    added <- added + 1L
+  }
+  message(
+    "Inserted canonical links into ", added, " HTML pages in ", site_dir,
+    " (", stubs, " redirect stubs point at their target)"
+  )
+}
+
+# -- 4. sitemap.xml ----------------------------------------------------
 
 # pages that are either not for readers or not real pages
 excluded <- c(
   "404.html",
   "AGENTS.html",
+  "TODO.html",
+  "CLAUDE.html",
+  "GEMINI.html",
   "ISSUE_TEMPLATE.html",
+  "docs-dev.html",
   "CONDUCT.html"
 )
 
-sitemap <- paste(readLines(sitemap_path, warn = FALSE), collapse = "\n")
-entries <- regmatches(
-  sitemap,
-  gregexpr("<url><loc>[^<]+</loc></url>", sitemap)
-)[[1]]
+for (site_dir in site_dirs) {
+  sitemap_path <- file.path(site_dir, "sitemap.xml")
+  if (!file.exists(sitemap_path)) {
+    warning("No sitemap in ", site_dir, "; skipped", call. = FALSE)
+    next
+  }
 
-locs <- sub("^<url><loc>", "", entries)
-locs <- sub("</loc></url>$", "", locs)
-rel <- sub(paste0("^", site_url, "/?"), "", locs)
+  sitemap <- paste(readLines(sitemap_path, warn = FALSE), collapse = "\n")
+  entries <- regmatches(
+    sitemap,
+    gregexpr("<url><loc>[^<]+</loc></url>", sitemap)
+  )[[1]]
 
-keep <- !(rel %in% excluded) &
-  !grepl("^google[0-9a-f]+\\.html$", rel, ignore.case = TRUE) &
-  file.exists(file.path(docs_dir, rel))
+  locs <- sub("^<url><loc>", "", entries)
+  locs <- sub("</loc></url>$", "", locs)
+  rel <- sub(paste0("^", site_url, "/?"), "", locs)
 
-new_sitemap <- paste0(
-  "<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>\n",
-  paste0("<url><loc>", locs[keep], "</loc></url>\n", collapse = ""),
-  "</urlset>\n"
-)
-writeLines(new_sitemap, sitemap_path, useBytes = TRUE)
-message(
-  "Sitemap: kept ", sum(keep), " of ", length(locs), " URLs (",
-  length(locs) - sum(keep), " dropped)"
-)
+  keep <- !(basename(rel) %in% excluded) &
+    !grepl("^google[0-9a-f]+\\.html$", basename(rel), ignore.case = TRUE) &
+    file.exists(file.path(docs_dir, rel))
 
-# -- 4. sanity check ---------------------------------------------------
-
-canonical_counts <- vapply(
-  html_files,
-  function(path) {
-    sum(grepl(
-      "<link rel=\"canonical\"",
-      readLines(path, warn = FALSE, encoding = "bytes"),
-      fixed = TRUE
-    ))
-  },
-  integer(1)
-)
-if (any(canonical_counts != 1L)) {
-  stop(
-    "Expected exactly one canonical link per page; problems: ",
-    paste(names(canonical_counts)[canonical_counts != 1L], collapse = ", "),
-    call. = FALSE
+  new_sitemap <- paste0(
+    "<urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>\n",
+    paste0("<url><loc>", locs[keep], "</loc></url>\n", collapse = ""),
+    "</urlset>\n"
+  )
+  writeLines(new_sitemap, sitemap_path, useBytes = TRUE)
+  message(
+    "Sitemap ", sitemap_path, ": kept ", sum(keep), " of ", length(locs),
+    " URLs (", length(locs) - sum(keep), " dropped)"
   )
 }
-message("OK: one canonical link on each of ", length(canonical_counts), " pages")
+
+# -- 5. development version label --------------------------------------
+
+# pkgdown marks the development build only with a red version number and
+# an "In-development version" tooltip; add the words so readers landing
+# on /dev/ from a search result can see what the page is.
+dev_badge <- '<span class="badge text-bg-danger align-text-top">development version</span>'
+for (site_dir in site_dirs) {
+  if (!grepl("/dev$", site_dir)) {
+    next
+  }
+  html_files <- site_html(site_dir)
+  labelled <- 0L
+  for (path in html_files) {
+    lines <- readLines(path, warn = FALSE, encoding = "bytes")
+    hit <- grep('class="nav-text text-danger me-auto"', lines, fixed = TRUE)
+    # the tooltip already says "In-development version", so look for the
+    # badge itself rather than the words
+    hit <- hit[!grepl(dev_badge, lines[hit], fixed = TRUE)]
+    if (length(hit) == 0) {
+      next
+    }
+    lines[hit] <- sub(
+      "</small>",
+      paste0(" ", dev_badge, "</small>"),
+      lines[hit],
+      fixed = TRUE
+    )
+    writeLines(lines, path, useBytes = TRUE)
+    labelled <- labelled + 1L
+  }
+  message("Labelled ", labelled, " /dev/ pages as the development version")
+}
+
+# -- 6. sanity check ---------------------------------------------------
+
+for (site_dir in site_dirs) {
+  html_files <- site_html(site_dir)
+  html_files <- html_files[!skip_canonical(html_files)]
+  canonical_counts <- vapply(
+    html_files,
+    function(path) {
+      sum(grepl(
+        "<link rel=\"canonical\"",
+        readLines(path, warn = FALSE, encoding = "bytes"),
+        fixed = TRUE
+      ))
+    },
+    integer(1)
+  )
+  if (any(canonical_counts != 1L)) {
+    stop(
+      "Expected exactly one canonical link per page in ", site_dir,
+      "; problems: ",
+      paste(names(canonical_counts)[canonical_counts != 1L], collapse = ", "),
+      call. = FALSE
+    )
+  }
+  message(
+    "OK: one canonical link on each of ", length(canonical_counts),
+    " pages in ", site_dir
+  )
+}

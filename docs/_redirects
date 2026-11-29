@@ -11,3 +11,49 @@
 /CLAUDE.md     /404.html   404!
 /claude        /404.html   404!
 /claude.html   /404.html   404!
+/TODO.html     /404.html   404!
+/TODO.md       /404.html   404!
+/todo          /404.html   404!
+/todo.html     /404.html   404!
+/todo.md       /404.html   404!
+/docs-dev      /404.html   404!
+/docs-dev.html /404.html   404!
+/docs-dev/*    /404.html   404!
+
+# /dev/ (pkgdown development mode): the same internal paths.
+/dev/AGENTS.html   /404.html   404!
+/dev/AGENTS.md     /404.html   404!
+/dev/agents        /404.html   404!
+/dev/agents.html   /404.html   404!
+/dev/GEMINI.html   /404.html   404!
+/dev/GEMINI.md     /404.html   404!
+/dev/gemini        /404.html   404!
+/dev/gemini.html   /404.html   404!
+/dev/CLAUDE.html   /404.html   404!
+/dev/CLAUDE.md     /404.html   404!
+/dev/claude        /404.html   404!
+/dev/claude.html   /404.html   404!
+/dev/TODO.html     /404.html   404!
+/dev/TODO.md       /404.html   404!
+/dev/todo          /404.html   404!
+/dev/todo.html     /404.html   404!
+/dev/todo.md       /404.html   404!
+/dev/docs-dev      /404.html   404!
+/dev/docs-dev.html /404.html   404!
+/dev/docs-dev/*    /404.html   404!
+
+# Pages from older builds (no source on master since 0.5.x): send old links to the current page.
+/articles/Introduction_to_RFM.html   /articles/rfm-introduction.html   301
+/articles/case-study.html   /articles/rfm-introduction.html   301
+/articles/rfm-customer-level-data.html   /articles/rfm-introduction.html   301
+/articles/rfm-transaction-level-data.html   /articles/rfm-introduction.html   301
+/articles/tests_and_coverage.html   /articles/rfm-introduction.html   301
+/reference/rfm_data.html   /reference/index.html   301
+/reference/rfm_hist_data.html   /reference/index.html   301
+/reference/rfm_launch_shiny_app.html   /reference/index.html   301
+/reference/rfm_mr_plot.html   /reference/index.html   301
+/reference/rfm_plot_histograms.html   /reference/index.html   301
+/reference/rfm_table.html   /reference/index.html   301
+/reference/rfm_table_customer_2.html   /reference/index.html   301
+/reference/segmentr.html   /reference/index.html   301
+/LICENSE.html   /LICENSE-text.html   301
