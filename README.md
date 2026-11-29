@@ -79,7 +79,7 @@ order, `transaction_count` counts orders and `amount` is total spend.
 The three scores run from 1 to 5, and `rfm_score` joins them. So 343 is
 recency 3, frequency 4 and monetary 3.
 
-In this data the top 20% of customers bring in 35.6% of revenue.
+Revenue is concentrated: in this data the top 20% of customers bring in 35.6% of revenue.
 
 ### Group customers into segments
 

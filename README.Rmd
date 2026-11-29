@@ -92,7 +92,7 @@ top20_share <- round(100 * sum(top20$amount[seq_len(n_top20)]) /
   sum(top20$amount), 1)
 ```
 
-In this data the top 20% of customers bring in `r top20_share`% of revenue.
+Revenue is concentrated: in this data the top 20% of customers bring in `r top20_share`% of revenue.
 
 ### Group customers into segments
 
