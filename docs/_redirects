@@ -41,3 +41,19 @@
 /dev/docs-dev      /404.html   404!
 /dev/docs-dev.html /404.html   404!
 /dev/docs-dev/*    /404.html   404!
+
+# Pages from older builds (no source on master since 0.5.x): send old links to the current page.
+/articles/Introduction_to_RFM.html   /articles/rfm-introduction.html   301
+/articles/case-study.html   /articles/rfm-introduction.html   301
+/articles/rfm-customer-level-data.html   /articles/rfm-introduction.html   301
+/articles/rfm-transaction-level-data.html   /articles/rfm-introduction.html   301
+/articles/tests_and_coverage.html   /articles/rfm-introduction.html   301
+/reference/rfm_data.html   /reference/index.html   301
+/reference/rfm_hist_data.html   /reference/index.html   301
+/reference/rfm_launch_shiny_app.html   /reference/index.html   301
+/reference/rfm_mr_plot.html   /reference/index.html   301
+/reference/rfm_plot_histograms.html   /reference/index.html   301
+/reference/rfm_table.html   /reference/index.html   301
+/reference/rfm_table_customer_2.html   /reference/index.html   301
+/reference/segmentr.html   /reference/index.html   301
+/LICENSE.html   /LICENSE-text.html   301
