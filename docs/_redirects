@@ -11,3 +11,33 @@
 /CLAUDE.md     /404.html   404!
 /claude        /404.html   404!
 /claude.html   /404.html   404!
+/TODO.html     /404.html   404!
+/TODO.md       /404.html   404!
+/todo          /404.html   404!
+/todo.html     /404.html   404!
+/todo.md       /404.html   404!
+/docs-dev      /404.html   404!
+/docs-dev.html /404.html   404!
+/docs-dev/*    /404.html   404!
+
+# /dev/ (pkgdown development mode): the same internal paths.
+/dev/AGENTS.html   /404.html   404!
+/dev/AGENTS.md     /404.html   404!
+/dev/agents        /404.html   404!
+/dev/agents.html   /404.html   404!
+/dev/GEMINI.html   /404.html   404!
+/dev/GEMINI.md     /404.html   404!
+/dev/gemini        /404.html   404!
+/dev/gemini.html   /404.html   404!
+/dev/CLAUDE.html   /404.html   404!
+/dev/CLAUDE.md     /404.html   404!
+/dev/claude        /404.html   404!
+/dev/claude.html   /404.html   404!
+/dev/TODO.html     /404.html   404!
+/dev/TODO.md       /404.html   404!
+/dev/todo          /404.html   404!
+/dev/todo.html     /404.html   404!
+/dev/todo.md       /404.html   404!
+/dev/docs-dev      /404.html   404!
+/dev/docs-dev.html /404.html   404!
+/dev/docs-dev/*    /404.html   404!

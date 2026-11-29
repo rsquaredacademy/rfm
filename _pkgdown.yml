@@ -1,4 +1,11 @@
 url: https://rfm.rsquaredacademy.com
+
+# Development mode: the release site stays at the root, and a development
+# version (x.y.z.9000) is published to /dev/. See the 2026-11-19 decision
+# that every package site's main URL is the CRAN release.
+development:
+  mode: auto
+
 template:
   bootstrap: 5
 
