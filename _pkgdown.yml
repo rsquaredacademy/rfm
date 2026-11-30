@@ -44,6 +44,8 @@ navbar:
       href: https://www.rsquaredacademy.com
     - icon: fa-github
       href: https://github.com/rsquaredacademy/rfm
+    - text: 'Courses'
+      href: https://app.rsquaredacademy.com/?utm_source=rfm&utm_medium=nav&utm_campaign=own-sites
 
 home:
   links:
@@ -53,8 +55,6 @@ home:
       href: https://blog.rsquaredacademy.com
     - text: Our ebooks
       href: https://ebooks.rsquaredacademy.com
-    - text: "Learn R hands-on: free interactive courses"
-      href: https://app.rsquaredacademy.com/?utm_source=pkgdown&utm_medium=sidebar&utm_campaign=rfm
 
 reference:
   - title: Shiny App

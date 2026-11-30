@@ -1,0 +1,66 @@
+<div class="row">
+  <main id="main" class="col-md-9">
+    <div class="page-header">
+      {{#logo}}<img src="{{logo.src}}" class="logo" alt="" >{{/logo}}
+      <h1>{{{title}}}</h1>
+      {{#source}}<small class="dont-index">{{{.}}}</small>{{/source}}
+      <div class="d-none name"><code>{{filename}}</code></div>
+    </div>
+
+    <div class="ref-description section level2">
+    {{#description}}
+    {{#contents}}
+    {{{.}}}
+    {{/contents}}
+    {{/description}}
+    </div>
+
+    {{#usage}}
+    <div class="section level2" id="ref-usage">
+    <h2>{{{title}}}</h2>
+    {{#contents}}
+    {{{.}}}
+    {{/contents}}
+    </div>
+    {{/usage}}
+
+    {{#sections}}
+    <div class="section level2" id="{{slug}}">
+    <h2>{{{title}}}</h2>
+    {{#contents}}
+    {{{.}}}
+    {{/contents}}
+    </div>
+    {{/sections}}
+
+    {{#examples}}
+    <div class="section level2" id="ref-examples">
+    <h2>{{#translate}}{{examples}}{{/translate}}</h2>
+    {{{.}}}
+    </div>
+    {{/examples}}
+  </main>
+  <aside class="col-md-3">
+    <nav id="toc" aria-label="{{#translate}}{{toc}}{{/translate}}">
+      <h2>{{#translate}}{{on_this_page}}{{/translate}}</h2>
+    </nav>
+  <section class="rsa-course-footer rsa-course-side rsa-codecard" aria-label="Free courses">
+<h2 class="rsa-big anchorjs-ignore">Write the code.<br>See the scores.</h2>
+<p class="rsa-promise">Learn the R behind it, free. Our RFM course launches 2027-01-26.</p>
+<div class="rsa-editor" role="img" aria-label="R code in a lesson editor and the output it prints: Abbey O'Reilly 343, Add Senger 412, Aden Lesch 323">
+<div class="rsa-etab"><span class="rsa-efile">rfm.R</span><span class="rsa-run">&#9654; Run</span></div>
+<pre class="rsa-code" aria-hidden="true">rfm_data_orders <span class="t-o">|&gt;</span>
+  <span class="t-f">rfm_table_order</span>(customer_id,
+    order_date, revenue,
+    <span class="t-f">as.Date</span>(<span class="t-s">"2006-12-31"</span>))</pre>
+<div class="rsa-out" aria-hidden="true" style="--lab:10em"><span class="rsa-outlabel">Output</span><div class="rsa-ohead"># A tibble: 995 × 11</div>
+<div class="rsa-orow rsa-otr rsa-othead"><span class="rsa-olab">customer_id</span><span class="rsa-oval">rfm_score</span></div>
+<div class="rsa-orow rsa-otr"><span class="rsa-olab">Abbey O'Reilly</span><span class="rsa-oval">343</span></div>
+<div class="rsa-orow rsa-otr"><span class="rsa-olab">Add Senger</span><span class="rsa-oval">412</span></div>
+<div class="rsa-orow rsa-otr"><span class="rsa-olab">Aden Lesch</span><span class="rsa-oval">323</span></div>
+</div>
+</div>
+<a class="rsa-offer" href="https://app.rsquaredacademy.com/?utm_source=rfm&amp;utm_medium=footer&amp;utm_campaign=own-sites"><span class="rsa-offer-text">Free courses<br><b>R, SQL, Python</b></span><span class="rsa-offer-cta">Start free →</span></a>
+</section>
+</aside>
+</div>
