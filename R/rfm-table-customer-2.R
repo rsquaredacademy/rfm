@@ -16,7 +16,7 @@ rfm_table_customer_2 <- function(data = NULL, customer_id = NULL,
   result <-
     data %>%
     mutate(
-      recency_days = as.numeric(analysis_date - {{ latest_visit_date }},
+      recency_days = as.numeric(.env$analysis_date - {{ latest_visit_date }},
                                 units = "days")) %>%
     select({{ customer_id }}, recency_days, {{ n_transactions }},
            {{ total_revenue }}) %>%
