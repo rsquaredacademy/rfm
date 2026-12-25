@@ -38,7 +38,8 @@ Duplicated customer IDs are rejected; input must have one row per customer.}
 
 \item{...}{Other arguments.}
 
-\item{recency}{Days since last visit or date of last visit.}
+\item{recency}{Days since last visit or date of last visit. Days can be a
+number or a time difference, such as \code{analysis_date - last_visit}.}
 }
 \value{
 \code{rfm_table_customer} returns a list with the following:

@@ -89,6 +89,7 @@ importFrom(magrittr,
 importFrom(rlang,
   ":=",
   .data,
+  .env,
   int
 )
 importFrom(stats,

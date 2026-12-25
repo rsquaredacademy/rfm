@@ -6,7 +6,8 @@
 #' @param customer_id Unique id of the customer.
 #'   Duplicated customer IDs are rejected; input must have one row per customer.
 #' @param n_transactions Number of transactions/orders.
-#' @param recency Days since last visit or date of last visit.
+#' @param recency Days since last visit or date of last visit. Days can be a
+#'   number or a time difference, such as \code{analysis_date - last_visit}.
 #' @param total_revenue Total revenue from the customer.
 #' @param analysis_date Date of analysis.
 #' @param recency_bins Number of bins for recency or custom threshold.
@@ -54,6 +55,7 @@
 #' frequency_bins = c(4, 5, 6, 8), monetary_bins = c(256, 382, 506, 666))
 #'
 #' @importFrom dplyr pull
+#' @importFrom rlang .env
 #'
 #' @export
 #'
@@ -74,10 +76,8 @@ rfm_table_customer.default <- function(data = NULL, customer_id = NULL,
   data <- ungroup(data)
   col_names <- c("customer_id", "recency_days", "transaction_count", "amount")
 
-  is_days <-
-    data %>%
-    pull({{ recency }}) %>%
-    is.numeric()
+  recency_values <- pull(data, {{ recency }})
+  is_days <- is.numeric(recency_values) || inherits(recency_values, "difftime")
 
   if (is_days) {
     result <-
@@ -85,6 +85,10 @@ rfm_table_customer.default <- function(data = NULL, customer_id = NULL,
       select({{ customer_id }}, {{ recency }}, {{ n_transactions }},
              {{ total_revenue }}) %>%
       set_names(col_names)
+
+    if (inherits(result$recency_days, "difftime")) {
+      result$recency_days <- as.numeric(result$recency_days, units = "days")
+    }
 
     other_cols <-
       data %>%
@@ -94,7 +98,7 @@ rfm_table_customer.default <- function(data = NULL, customer_id = NULL,
     result <-
       data %>%
       mutate(
-        recency_days = as.numeric(analysis_date - {{ recency }},
+        recency_days = as.numeric(.env$analysis_date - {{ recency }},
                                   units = "days"))
 
     result <-

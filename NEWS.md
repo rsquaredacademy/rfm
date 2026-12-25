@@ -1,5 +1,7 @@
 # rfm (development version)
 
+- `rfm_table_customer()` now treats a time difference in `recency`, such as `analysis_date - last_visit`, as days since the last visit. Previously `recency_days` was a count of days from 1970 (about 20,000) and recency scores were reversed, so the most recent customers scored lowest; with custom recency thresholds every customer usually got the lowest score. Recency scores, RFM scores and segments change for such input; numeric and date recency are unaffected.
+- `rfm_table_customer()` (with date recency) and `rfm_table_customer_2()` now always use the `analysis_date` argument. Previously a column named `analysis_date` in the data was used instead, giving wrong `recency_days` and, where the column varied between customers or custom recency thresholds were used, wrong recency scores. Data without such a column is unaffected.
 - The README has a new quick example on `rfm_data_orders`, with real output.
 - The vignette and README now lead with a recommended six-segment scheme (recency score crossed with a combined frequency-monetary score); the classic ten segments are kept as a second example.
 
